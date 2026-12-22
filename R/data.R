@@ -17,6 +17,19 @@
 #'   to a data frame.
 "gca_halo"
 
+#' QUADAS-2 judgements of the studies of giant cell arteritis
+#'
+#' Risk of bias and applicability concerns of the 22 studies in [gca_halo].
+#'
+#' @format A data frame with 22 rows: `Study` and seven columns with `"Low"`, `"High"` or
+#'   `"Unclear"`: risk of bias (`bias_patients`, `bias_index`, `bias_reference`,
+#'   `bias_flow`) and applicability (`appl_patients`, `appl_index`, `appl_reference`).
+#' @source Nakajima E, Moon FH, Carvas Junior N, et al. (2023). \emph{Advances in
+#'   Rheumatology}, 63, 5. \doi{10.1186/s42358-023-00286-3}. Fig. 2. Licensed under
+#'   \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}; transcribed to a
+#'   data frame.
+"gca_quadas"
+
 #' Duplex ultrasound for carotid stenosis of 70% to 99%
 #'
 #' Reference standard: digital subtraction angiography (9 studies).

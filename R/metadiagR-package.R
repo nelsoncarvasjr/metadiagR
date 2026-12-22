@@ -5,4 +5,5 @@
 #' @importFrom stats as.formula binom.test binomial integrate plogis pnorm qf
 #'   qlogis qnorm vcov
 #' @importFrom utils combn
+#' @importFrom graphics rect strheight
 "_PACKAGE"

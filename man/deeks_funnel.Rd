@@ -20,7 +20,7 @@ Regresses the log diagnostic odds ratio on the inverse square root of the
 effective sample size, and draws the funnel plot. Needs the package \pkg{meta}.
 }
 \examples{
-\dontshow{if (requireNamespace("meta", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (requireNamespace("meta", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 deeks_funnel(gca_halo, TP, FP, FN, TN)
 \dontshow{\}) # examplesIf}
 }

@@ -6,7 +6,7 @@
 \alias{metadiagR-package}
 \title{metadiagR: Meta-Analysis of Diagnostic Test Accuracy}
 \description{
-Bivariate generalized linear mixed models for the meta-analysis of diagnostic test accuracy studies. Provides summary sensitivity, specificity, likelihood ratios and diagnostic odds ratio, hierarchical summary receiver operating characteristic (HSROC) plots, paired forest plots, comparison of tests in paired or independent studies, and Deeks' funnel plot asymmetry test. The bivariate model is described in Reitsma et al. (2005) \doi{10.1016/j.jclinepi.2005.02.022} and the HSROC parameterization in Harbord et al. (2007) \doi{10.1093/biostatistics/kxl004}.
+Bivariate generalized linear mixed models for the meta-analysis of diagnostic test accuracy studies. Provides summary sensitivity, specificity, likelihood ratios and diagnostic odds ratio, hierarchical summary receiver operating characteristic (HSROC) plots, paired forest plots, comparison of tests in paired or independent studies, meta-regression, Deeks' funnel plot asymmetry test, QUADAS-2 and QUADAS-3 plots, forest plots with decision thresholds and test consequence graphics. The model can also be fitted in a Bayesian framework with 'brms'. The bivariate model is described in Reitsma et al. (2005) \doi{10.1016/j.jclinepi.2005.02.022} and the HSROC parameterization in Harbord et al. (2007) \doi{10.1093/biostatistics/kxl004}.
 }
 \seealso{
 Useful links:
@@ -19,15 +19,9 @@ Useful links:
 \author{
 \strong{Maintainer}: Nelson Carvas Junior \email{nelson.carvas96@gmail.com}
 
-Authors:
-\itemize{
-  \item Nelson Carvas Junior \email{nelson.carvas96@gmail.com}
-}
-
 Other contributors:
 \itemize{
-  \item Ian Schiller (Author of DTAplots::Forest(), basis of forest_DTA()) [contributor]
-  \item Nandini Dendukuri (Contributor to DTAplots) [contributor]
+  \item Ian Schiller (Author of DTAplots::Forest(), adapted in forest_DTA()) [contributor]
 }
 
 }

@@ -9,20 +9,51 @@ plot_hsroc(
   conf = TRUE,
   predict = TRUE,
   plot_curve = TRUE,
-  fill_95_region = FALSE,
-  fill_col = "grey80"
+  fill_95_region = NULL,
+  fill_col = "grey80",
+  draws = NULL,
+  draws_type = c("points", "curves", "both"),
+  draws_from = c("both", "summary", "new"),
+  draws_alpha = 0.2,
+  draws_col = "#D9822B",
+  new_col = "#4C78A8",
+  curve_ci = FALSE,
+  legend = NULL
 )
 }
 \arguments{
-\item{meta_obj}{An object returned by \code{\link[=meta_diag]{meta_diag()}}.}
+\item{meta_obj}{An object returned by \code{\link[=meta_diag]{meta_diag()}} or \code{\link[=meta_diag_brms]{meta_diag_brms()}}. For the
+latter, the regions are ellipses on the logit scale that contain 95\% of the
+posterior draws of the average accuracy (credible region) and of the accuracy of a
+new study (prediction region).}
 
 \item{conf, predict}{Draw the 95\% confidence and prediction regions?}
 
 \item{plot_curve}{Draw the HSROC curve?}
 
-\item{fill_95_region}{Fill the 95\% prediction region?}
+\item{fill_95_region}{Fill the 95\% prediction region? By default, only for
+\code{\link[=meta_diag_brms]{meta_diag_brms()}} objects.}
 
 \item{fill_col}{Fill colour.}
+
+\item{draws}{Only for \code{\link[=meta_diag_brms]{meta_diag_brms()}} objects: number of posterior draws shown in
+the plot. By default 1000 for these objects; use 0 to show none.}
+
+\item{draws_type}{\code{"points"} for the simulated pairs of sensitivity and specificity,
+\code{"curves"} for the simulated HSROC curves, or \code{"both"}.}
+
+\item{draws_from}{Which points to show: \code{"both"}, \code{"summary"} for draws of the average
+accuracy (about 95\% of them are inside the credible region), or \code{"new"} for draws of
+the accuracy of a new study (about 95\% are inside the prediction region).}
+
+\item{draws_alpha}{Opacity of the draws, between 0 (invisible) and 1.}
+
+\item{draws_col, new_col}{Colours of the draws of the average accuracy and of a new study.}
+
+\item{curve_ci}{Only for \code{\link[=meta_diag_brms]{meta_diag_brms()}} objects: draw the 95\% credible band of the
+HSROC curve?}
+
+\item{legend}{Show a legend? By default, only for \code{\link[=meta_diag_brms]{meta_diag_brms()}} objects.}
 }
 \value{
 \code{NULL}, invisibly. Called for the plot.
@@ -31,10 +62,22 @@ plot_hsroc(
 Draws the studies, the summary point, the HSROC curve and the 95\% confidence
 and prediction regions. The curve is limited to the observed specificities.
 }
+\details{
+For \code{\link[=meta_diag_brms]{meta_diag_brms()}} objects the HSROC curve is Bayesian: one curve is computed for
+each posterior draw, and the plot shows the median (and, with \code{curve_ci = TRUE}, the
+2.5\% and 97.5\% quantiles) of sensitivity at each specificity.
+}
 \examples{
 m <- meta_diag(gca_halo, "TP", "FP", "FN", "TN")
 plot_hsroc(m)
 plot_hsroc(m, fill_95_region = TRUE)
+
+\dontrun{
+b <- meta_diag_brms(gca_halo, "TP", "FP", "FN", "TN", seed = 2026)
+plot_hsroc(b)
+plot_hsroc(b, draws_alpha = 0.1, curve_ci = TRUE)
+plot_hsroc(b, draws = 200, draws_type = "curves", conf = FALSE, predict = FALSE)
+}
 }
 \references{
 Harbord RM, Deeks JJ, Egger M, Whiting P, Sterne JAC (2007). A unification of

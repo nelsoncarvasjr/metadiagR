@@ -41,7 +41,8 @@ forest_DTA(
 
 \item{res}{Resolution of the saved file, in dpi.}
 
-\item{summary}{Pooled estimates: an object returned by \code{\link[=meta_diag]{meta_diag()}}, its
+\item{summary}{Pooled estimates: an object returned by \code{\link[=meta_diag]{meta_diag()}} or
+\code{\link[=meta_diag_brms]{meta_diag_brms()}}, its
 \code{prob_sesp} element, or a matrix with one row per summary and six columns
 (sensitivity, lower, upper, specificity, lower, upper).}
 

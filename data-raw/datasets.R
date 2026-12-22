@@ -68,5 +68,22 @@ gca_halo$Study      <- paste(gca_halo$Study, gca_halo$Year)
 carotid$Study       <- paste(carotid$Study, carotid$Year)
 endometriosis$Study <- paste(endometriosis$Study, endometriosis$Year)
 
-for (d in c("gca_halo", "carotid", "endometriosis"))
+# Nakajima et al. (2023), Fig. 2 (CC BY 4.0). L = low, H = high, U = unclear.
+# Columns: risk of bias (4 domains) and applicability (3 domains)
+q <- c("LLHU LLL", "LLHU LLL", "LLHL LLL", "ULUL LLL", "HLHH HLL", "ULUL LLL",
+       "LLLL LLL", "LLLL LUL", "UHHL LHL", "LLUL LLL", "ULLL LLL", "LLUL LLL",
+       "LLHL LHL", "LLLL LLL", "LLUL LLL", "LLUL LLL", "ULUH LLL", "ULUL LLL",
+       "HUHL HUH", "HLUL HLL", "LLUL LLL", "LLUL LLL")
+q <- do.call(rbind, strsplit(sub(" ", "", q), ""))
+q[] <- c(L = "Low", H = "High", U = "Unclear")[q]
+colnames(q) <- c("bias_patients", "bias_index", "bias_reference", "bias_flow",
+                 "appl_patients", "appl_index", "appl_reference")
+gca_quadas <- data.frame(Study = gca_halo$Study, q, stringsAsFactors = FALSE)
+# Counts printed in the figure (low, high, unclear)
+stopifnot(identical(
+  unname(vapply(gca_quadas[-1], function(v) paste(sum(v == "Low"), sum(v == "High"),
+                                                  sum(v == "Unclear")), "")),
+  c("13 3 6", "20 1 1", "4 7 11", "18 2 2", "19 3 0", "18 2 2", "21 1 0")))
+
+for (d in c("gca_halo", "gca_quadas", "carotid", "endometriosis"))
   save(list = d, file = file.path("data", paste0(d, ".rda")), version = 2)

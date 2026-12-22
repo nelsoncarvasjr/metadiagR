@@ -1,13 +1,22 @@
 # Layout similar to Review Manager. All positions are in inches and the columns
 # adapt to the text, so long study names do not overlap the counts.
+# Optional arguments used by forest_threshold(): titles of the two measures, one
+# threshold per panel, colour of each point, prediction intervals, foot notes and the
+# limits of the shaded band. With "scale", rates are shown as numbers of patients
+# (rate x scale); positions in the panels do not change.
 .forest_revman <- function(authors, cnt, se, sp, summary, summary_label,
-                           digits, cex, save_plot, res) {
+                           digits, cex, save_plot, res,
+                           titles = c("Sensitivity", "Specificity"), thr = NULL,
+                           cols = NULL, pred = NULL, foot = NULL,
+                           band = NULL, band_style = "grey", scale = NULL) {
+  P <- length(titles)                         # one or two panels
   N <- nrow(cnt)
   n.sum <- if (is.null(summary)) 0 else nrow(summary)
-  rows <- N + n.sum
+  n.pred <- if (is.null(pred)) 0 else 1
+  rows <- N + n.sum + n.pred
 
   if (!is.null(save_plot)) {
-    jpeg(paste0(save_plot, ".jpeg"), width = 28, height = 0.64 * (rows + 1) + 1.6,
+    jpeg(paste0(save_plot, ".jpeg"), width = 28, height = 0.64 * (rows + 1) + 1.6 + 0.6 * length(foot[[1]]),
          units = "cm", res = res)
     on.exit(dev.off())
   } else {
@@ -15,27 +24,37 @@
     on.exit(par(op))
   }
 
-  fmt <- function(m) {
+  fmt <- function(m, K = 1) {
     # Round half up (0.625 -> 0.63), as Review Manager does
+    m <- m * K
     f <- function(v) formatC(floor(v * 10^digits + 0.5 + 1e-9) / 10^digits,
                              format = "f", digits = digits)
     ifelse(is.na(m[, 1]), "Not estimable",
            paste0(f(m[, 1]), " [", f(m[, 2]), ", ", f(m[, 3]), "]"))
   }
+  fmt_int <- function(v, K = 1) {
+    v <- formatC(v * K, format = "f", digits = digits)
+    paste0("[", v[1], ", ", v[2], "]")
+  }
   if (n.sum > 0) {
     S1 <- summary[, 1:3, drop = FALSE]
     S2 <- summary[, 4:6, drop = FALSE]
-    blank <- rep("", n.sum)
+    blank <- rep("", n.sum + n.pred)
   } else {
     S1 <- S2 <- matrix(numeric(0), 0, 3)
     summary_label <- blank <- character(0)
   }
+  K <- if (is.null(scale)) rep(1, P) else scale
   # Text of each column; the first column is left-aligned, the others right-aligned
-  tab <- list(Study = c(authors, summary_label),
+  tab <- list(Study = c(authors, summary_label, if (n.pred) "Prediction interval"),
               TP = c(cnt$tp, blank), FP = c(cnt$fp, blank),
               FN = c(cnt$fn, blank), TN = c(cnt$tn, blank),
-              Sensitivity = c(fmt(se), if (n.sum) fmt(S1)),
-              Specificity = c(fmt(sp), if (n.sum) fmt(S2)))
+              Sensitivity = c(fmt(se, K[1]), if (n.sum) fmt(S1, K[1]),
+                              if (n.pred) fmt_int(pred[[1]], K[1])),
+              Specificity = c(fmt(sp, K[P]), if (n.sum) fmt(S2, K[P]),
+                              if (n.pred) fmt_int(pred[[2]], K[P])))
+  tab <- tab[seq_len(5 + P)]
+  names(tab)[5 + seq_len(P)] <- titles
 
   par(mar = c(0, 0, 0, 0), xpd = NA, pty = "m")
   plot.new()
@@ -46,52 +65,73 @@
   width <- function(cx) mapply(function(h, v)
     max(strwidth(c(h, v), units = "inches", cex = cx, font = 2)), names(tab), tab)
   gap <- 0.16; edge <- 0.10; panel.min <- 1.2; panel.gap <- 0.30
-  text_total <- function(cx) sum(width(cx)) + gap * 6 + edge
-  need <- function(cx) text_total(cx) + 2 * panel.min + 2 * panel.gap + 0.15
+  text_total <- function(cx) sum(width(cx)) + gap * (4 + P) + edge
+  need <- function(cx) text_total(cx) + P * (panel.min + panel.gap) + 0.15
   while (need(cex) > W && cex > 0.4) cex <- cex - 0.05
   if (need(cex) > W)
     warning("The plot window is too narrow; enlarge it or use 'save_plot'.", call. = FALSE)
   w <- width(cex)
-  right <- edge + cumsum(w) + gap * (0:6)     # right edge of each column
+  right <- edge + cumsum(w) + gap * (0:(4 + P))     # right edge of each column
 
-  pw <- (W - right[7] - 2 * panel.gap - 0.15) / 2
-  pw <- max(min(pw, 2.6), 0.3)
-  p1 <- right[7] + panel.gap                  # start of the sensitivity panel
+  pw <- (W - right[5 + P] - P * panel.gap - 0.15) / P
+  pw <- max(min(pw, if (P == 1) 4.5 else 2.6), 0.3)
+  p1 <- right[5 + P] + panel.gap                  # start of the sensitivity panel
   p2 <- p1 + pw + panel.gap                   # start of the specificity panel
 
   # Rows, from top to bottom; the last space is for the axes
-  h  <- min(0.27, (H - 0.55) / (rows + 1))
+  h  <- min(0.27, (H - 0.55 - 0.2 * length(foot[[1]])) / (rows + 1))
   y  <- H - 0.12 - h * (seq_len(rows + 1) - 0.5)
   yh <- y[1]; y <- y[-1]
 
-  font <- rep(1:2, c(N, n.sum))
+  font <- c(rep(1:2, c(N, n.sum)), rep(1, n.pred))
   text(edge, yh, "Study", adj = c(0, 0.5), font = 2, cex = cex)
   text(edge, y, tab$Study, adj = c(0, 0.5), cex = cex, font = font)
-  for (j in 2:7) {
+  for (j in 2:(5 + P)) {
     text(right[j], yh, names(tab)[j], adj = c(1, 0.5), font = 2, cex = cex)
     text(right[j], y, tab[[j]], adj = c(1, 0.5), cex = cex, font = font)
   }
 
-  draw_panel <- function(x0, est, S, title) {
+  draw_panel <- function(x0, est, S, j) {
+    title <- titles[j]
     at <- function(v) x0 + pw * v
     text(at(0.5), yh, title, font = 2, cex = cex)
+    ya <- y[rows] - h * 0.65
+    if (!is.null(band) && !is.null(band[[j]])) {       # unfavourable zone
+      b <- at(band[[j]])
+      if (band_style == "grey")
+        rect(b[1], ya, b[2], yh - h * 0.5, col = "grey88", border = NA)
+      else
+        rect(b[1], ya, b[2], yh - h * 0.5, col = "grey60", border = NA,
+             density = 12, angle = 45)
+    }
+    if (!is.null(thr) && !is.na(thr[j]))
+      segments(at(thr[j]), yh - h * 0.5, at(thr[j]), ya, lty = 2, col = "grey40")
     i <- which(!is.na(est[, 1]))
+    pcol <- if (is.null(cols)) rep("#0000B3", N) else cols[[j]]
     segments(at(est[i, 2]), y[i], at(est[i, 3]), y[i])
-    points(at(est[i, 1]), y[i], pch = 15, col = "#0000B3", cex = 1.3 * cex)
+    points(at(est[i, 1]), y[i], pch = 15, col = pcol[i], cex = 1.3 * cex)
     # Summary estimate: diamond as wide as its confidence interval
     for (k in seq_len(n.sum)) {
       yk <- y[N + k]
       polygon(at(S[k, c(2, 1, 3, 1)]), yk + c(0, 1, 0, -1) * h * 0.28, col = "black")
     }
     # Axis from 0 to 1
-    ya <- y[rows] - h * 0.65
-    tk <- seq(0, 1, 0.2)
+    if (n.pred) {
+      v <- at(pred[[j]])
+      segments(v[1], y[rows], v[2], y[rows], lwd = 2, col = "grey30")
+      segments(v, y[rows] - h * 0.18, v, y[rows] + h * 0.18, lwd = 2, col = "grey30")
+    }
+    tk <- if (is.null(scale)) seq(0, 1, 0.2) else pretty(c(0, K[j]), 5) / K[j]
+    tk <- tk[tk <= 1 + 1e-9]
     segments(at(0), ya, at(1), ya)
     segments(at(tk), ya - 0.05, at(tk), ya + 0.05)
-    text(at(tk), ya - 0.07, tk, adj = c(0.5, 1.1), cex = 0.9 * cex)
+    text(at(tk), ya - 0.07, tk * K[j], adj = c(0.5, 1.1), cex = 0.9 * cex)
+    for (k in seq_along(foot[[j]]))
+      text(at(0.5), ya - 0.13 - 0.2 * k, foot[[j]][k], cex = 0.85 * cex,
+           col = c("#0000B3", "#C44E00", "black")[k])
   }
-  draw_panel(p1, se, S1, "Sensitivity")
-  draw_panel(p2, sp, S2, "Specificity")
+  draw_panel(p1, se, S1, 1)
+  if (P == 2) draw_panel(p2, sp, S2, 2)
   invisible(NULL)
 }
 
@@ -106,7 +146,8 @@
 #' @param save_plot File name, without extension, to save the plot as JPEG. If
 #'   `NULL`, the plot goes to the current device.
 #' @param res Resolution of the saved file, in dpi.
-#' @param summary Pooled estimates: an object returned by [meta_diag()], its
+#' @param summary Pooled estimates: an object returned by [meta_diag()] or
+#'   [meta_diag_brms()], its
 #'   `prob_sesp` element, or a matrix with one row per summary and six columns
 #'   (sensitivity, lower, upper, specificity, lower, upper).
 #' @param digits Number of decimal places.
@@ -163,15 +204,8 @@ forest_DTA <- function(data, study = NULL, level = 0.95,
 
   # Clopper-Pearson (exact) intervals
   # a study without diseased (or non-diseased) patients gives NA, not an error
-  exact <- function(x, n) {
-    out <- t(mapply(function(x, n) {
-      if (n == 0) return(c(NA, NA, NA))
-      c(x / n, binom.test(x, n, conf.level = level)$conf.int)
-    }, x, n))
-    matrix(out, ncol = 3)
-  }
-  se <- exact(cnt$tp, cnt$tp + cnt$fn)
-  sp <- exact(cnt$tn, cnt$tn + cnt$fp)
+  se <- .exact_ci(cnt$tp, cnt$tp + cnt$fn, level)
+  sp <- .exact_ci(cnt$tn, cnt$tn + cnt$fp, level)
   fmt <- function(m) {
     f <- function(v) formatC(v, format = "f", digits = digits)
     ifelse(is.na(m[, 1]), "not estimable",

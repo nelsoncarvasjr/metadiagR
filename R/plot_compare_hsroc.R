@@ -3,7 +3,8 @@
 #' Each test comes from its own [meta_diag()] model, so the plot is descriptive.
 #' Use [compare_ma_DTA()] for the formal comparison.
 #'
-#' @param meta_list A list of objects returned by [meta_diag()].
+#' @param meta_list A list of objects returned by [meta_diag()] or
+#'   [meta_diag_brms()].
 #' @param test_names Names of the tests. By default, the names of `meta_list`.
 #' @param colors One colour per test.
 #' @param show_curve,show_summary,show_conf,show_predict Draw the HSROC curve, the
@@ -37,7 +38,7 @@ plot_compare_hsroc <- function(meta_list, test_names = NULL, colors = NULL,
 
   for (i in seq_len(k)) {
     mod <- meta_list[[i]]$model
-    b <- unname(lme4::fixef(mod))
+    b <- .fix(mod)
     if (show_curve) {
       f <- .hsroc_fun(mod)
       if (is.null(f)) {
@@ -60,7 +61,7 @@ plot_compare_hsroc <- function(meta_list, test_names = NULL, colors = NULL,
 
   # the legend shows only what was drawn
   leg_lty <- if (show_curve) 1 else if (show_conf) 2 else if (show_predict) 3 else 0
-  legend("bottomright", legend = test_names, col = colors[seq_len(k)],
+  .legend_fit("bottomright", legend = test_names, col = colors[seq_len(k)],
          lty = leg_lty, lwd = 1.5, pch = if (show_summary) 15 else NA,
          bty = "n", cex = 0.85, inset = c(0.02, 0.02))
   invisible(NULL)

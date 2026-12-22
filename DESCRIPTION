@@ -1,19 +1,19 @@
 Package: metadiagR
 Title: Meta-Analysis of Diagnostic Test Accuracy
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(
     person("Nelson", "Carvas Junior", email = "nelson.carvas96@gmail.com",
            role = c("aut", "cre")),
     person("Ian", "Schiller", role = "ctb",
-           comment = "Author of DTAplots::Forest(), basis of forest_DTA()"),
-    person("Nandini", "Dendukuri", role = "ctb",
-           comment = "Contributor to DTAplots"))
+           comment = "Author of DTAplots::Forest(), adapted in forest_DTA()"))
 Description: Bivariate generalized linear mixed models for the meta-analysis of
     diagnostic test accuracy studies. Provides summary sensitivity, specificity,
     likelihood ratios and diagnostic odds ratio, hierarchical summary receiver
     operating characteristic (HSROC) plots, paired forest plots, comparison of
-    tests in paired or independent studies, and Deeks' funnel plot asymmetry
-    test. The bivariate model is described in Reitsma et al. (2005)
+    tests in paired or independent studies, meta-regression, Deeks' funnel plot
+    asymmetry test, QUADAS-2 and QUADAS-3 plots, forest plots with decision thresholds and test consequence
+    graphics. The model can also be fitted in a Bayesian framework with 'brms'.
+    The bivariate model is described in Reitsma et al. (2005)
     <doi:10.1016/j.jclinepi.2005.02.022> and the HSROC parameterization in
     Harbord et al. (2007) <doi:10.1093/biostatistics/kxl004>.
 URL: https://github.com/nelsoncarvasjr/metadiagR
@@ -22,8 +22,9 @@ License: GPL (>= 2)
 Encoding: UTF-8
 LazyData: true
 Depends: R (>= 3.6.0)
-Imports: graphics, grDevices, lme4, lmtest, msm, rlang, stats, utils
-Suggests: meta, testthat (>= 3.0.0)
+Imports: ggplot2, graphics, grid, grDevices, lme4, lmtest, msm, rlang, stats, parallel, utils
+Suggests: brms, meta, testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2
+RoxygenNote: 7.3.1

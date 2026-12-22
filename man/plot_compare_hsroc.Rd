@@ -15,7 +15,8 @@ plot_compare_hsroc(
 )
 }
 \arguments{
-\item{meta_list}{A list of objects returned by \code{\link[=meta_diag]{meta_diag()}}.}
+\item{meta_list}{A list of objects returned by \code{\link[=meta_diag]{meta_diag()}} or
+\code{\link[=meta_diag_brms]{meta_diag_brms()}}.}
 
 \item{test_names}{Names of the tests. By default, the names of \code{meta_list}.}
 
